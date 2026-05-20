@@ -1,0 +1,166 @@
+.artists-section {
+  position: relative;
+  z-index: 2;
+  padding: 48px 60px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.artists-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.artists-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.artists-header-icon {
+  font-size: 1.6rem;
+  color: #e50914;
+  flex-shrink: 0;
+}
+
+.artists-header-left h2 {
+  font-family: "Playfair Display", serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 4px;
+}
+
+.artists-header-left p {
+  font-family: "Open Sans", sans-serif;
+  font-size: 0.83rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.artists-arrows {
+  display: flex;
+  gap: 8px;
+}
+
+.artists-arrows button {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.artists-arrows button:hover {
+  background: #e50914;
+  border-color: #e50914;
+  color: #fff;
+}
+
+.artists-row {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: none;
+}
+
+.artists-row::-webkit-scrollbar {
+  display: none;
+}
+
+.artist-card {
+  flex-shrink: 0;
+  width: 148px;
+  height: 240px;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 16px 18px;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.artist-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 40%, rgba(0, 0, 0, 0.85) 100%);
+  z-index: 0;
+}
+
+.artist-card:hover {
+  transform: translateY(-8px) scale(1.03);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.75);
+}
+
+.artist-initial-wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.artist-initial {
+  font-family: "Playfair Display", serif;
+  font-size: 68px;
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.12);
+  user-select: none;
+}
+
+.artist-role-icon {
+  font-size: 1.4rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.artist-info {
+  position: relative;
+  z-index: 1;
+}
+
+.artist-name {
+  font-family: "Playfair Display", serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0 0 3px;
+  line-height: 1.3;
+}
+
+.artist-role-tag {
+  font-family: "Open Sans", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #e50914;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin: 0 0 5px;
+}
+
+.artist-specialty {
+  font-family: "Open Sans", sans-serif;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.5);
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .artists-section {
+    padding: 36px 20px;
+  }
+}

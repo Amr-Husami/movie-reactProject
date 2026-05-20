@@ -1,0 +1,74 @@
+const MovieModal = ({ movie, loading, onClose, t }) => {
+  const labels = t || {
+    director: "Director",
+    cast: "Cast",
+    language: "Language",
+    country: "Country",
+    awards: "Awards",
+  };
+
+  if (loading) {
+    return (
+      <div className="modal-overlay" onClick={onClose}>
+        <div className="modal-spinner">Loading...</div>
+      </div>
+    );
+  }
+
+  if (!movie) return null;
+
+  const poster =
+    movie.Poster !== "N/A"
+      ? movie.Poster
+      : "https://via.placeholder.com/300x450?text=No+Poster";
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+        <button className="modal-close" onClick={onClose}>✕</button>
+
+        <div className="modal-hero" style={{ backgroundImage: `url(${poster})` }}>
+          <div className="modal-hero-overlay">
+            <h2>{movie.Title}</h2>
+            <div className="modal-badges">
+              <span className="badge">{movie.Year}</span>
+              <span className="badge">{movie.Runtime}</span>
+              <span className="badge rating">⭐ {movie.imdbRating}</span>
+            </div>
+            <p className="modal-genre">{movie.Genre}</p>
+          </div>
+        </div>
+
+        <div className="modal-body">
+          <p className="modal-plot">{movie.Plot}</p>
+          <div className="modal-details">
+            <div className="detail-row">
+              <span className="detail-label">{labels.director}</span>
+              <span>{movie.Director}</span>
+            </div>
+            <div className="detail-row">
+              <span className="detail-label">{labels.cast}</span>
+              <span>{movie.Actors}</span>
+            </div>
+            <div className="detail-row">
+              <span className="detail-label">{labels.language}</span>
+              <span>{movie.Language}</span>
+            </div>
+            <div className="detail-row">
+              <span className="detail-label">{labels.country}</span>
+              <span>{movie.Country}</span>
+            </div>
+            {movie.Awards !== "N/A" && (
+              <div className="detail-row">
+                <span className="detail-label">{labels.awards}</span>
+                <span>{movie.Awards}</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default MovieModal;

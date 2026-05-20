@@ -1,0 +1,161 @@
+.hero {
+  position: relative;
+  height: 600px;
+  overflow: hidden;
+  background: #050505;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Full-screen mosaic grid ── */
+.hero-mosaic {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 4px;
+  padding: 0;
+}
+
+.mosaic-item {
+  overflow: hidden;
+}
+
+.mosaic-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: brightness(0.55) saturate(1.15);
+}
+
+.mosaic-placeholder {
+  background: #111;
+}
+
+/* ── Dark overlay on top of mosaic ── */
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.60);
+  z-index: 1;
+}
+
+/* ── Bottom fade into page background ── */
+.hero-fade-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 140px;
+  background: linear-gradient(to bottom, transparent, var(--bg, #0b0c10));
+  z-index: 2;
+}
+
+/* ── Centered content ── */
+.hero-content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  max-width: 640px;
+  padding: 0 28px;
+}
+
+.hero-content h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #fff;
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.9);
+  margin: 0 0 14px;
+  letter-spacing: -0.5px;
+}
+
+.hero-content p {
+  font-family: "Open Sans", sans-serif;
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.72);
+  line-height: 1.65;
+  margin: 0 0 30px;
+  max-width: 500px;
+}
+
+/* ── Search bar ── */
+.hero-search {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 560px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.hero-search-icon {
+  color: rgba(255, 255, 255, 0.45);
+  margin: 0 0 0 18px;
+  flex-shrink: 0;
+}
+
+.hero-search input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 16px 14px;
+  color: #fff;
+  font-size: 0.95rem;
+  font-family: "Open Sans", sans-serif;
+}
+
+.hero-search input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.hero-search button {
+  background: #e50914;
+  border: none;
+  color: #fff;
+  padding: 16px 28px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: "Open Sans", sans-serif;
+  transition: background 0.2s;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+}
+
+.hero-search button:hover {
+  background: #f40612;
+}
+
+@media (max-width: 768px) {
+  .hero {
+    height: 480px;
+  }
+
+  .hero-content h1 {
+    font-size: 2rem;
+  }
+
+  .hero-mosaic {
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(5, 1fr);
+  }
+
+  .hero-search {
+    border-radius: 10px;
+  }
+}
