@@ -1,17 +1,42 @@
-# React + Vite
+# Movie Discovery
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Search for films in an Arabic or English interface. Switching languages changes the reading direction across the page. Search waits for a 500 ms pause in typing before requesting results.
 
-Currently, two official plugins are available:
+**React · Vite · OMDb · Appwrite**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Explore the code
 
-## React Compiler
+- [Search and navigation](src/App.jsx) handles pagination, language direction and requests for full plot details.
+- [Search trends](src/appwrite.js) tracks searches locally and supports an Appwrite collection for shared rankings.
+- [UI components](src/components) separate the movie rows, cards, detail modal and genre sections.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Run locally
 
-## Expanding the ESLint configuration
+Install Node.js and npm, then run `npm ci` from the repository root.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
-# movie-reactProject
+Create a local `.env.local` file. The existing variable name mentions TMDB, but the search code calls **OMDb**. Use an OMDb key here.
+
+```dotenv
+VITE_TMDB_KEY=your_omdb_key
+```
+
+For shared search rankings, configure these Appwrite values in the same file.
+
+```dotenv
+VITE_APPWRITE_ENDPOINT=
+VITE_APPWRITE_PROJECT_ID=
+VITE_APPWRITE_DATABASE_ID=
+VITE_APPWRITE_COLLECTION_ID=
+```
+
+The collection uses `searchTerm`, `count`, `movie_id` and `poster_url`. Vite exposes client configuration in the browser. Keep server credentials out of these variables.
+
+Run `npm run dev` and open the URL printed by Vite. Try searching for a title, opening its details and switching to Arabic.
+
+## Other commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run lint` | Check the source with ESLint |
+| `npm run build` | Build the production site |
+| `npm run preview` | Preview the build locally |
