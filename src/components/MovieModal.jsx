@@ -1,4 +1,22 @@
-const MovieModal = ({ movie, loading, onClose, t }) => {
+import { useQuery } from "@tanstack/react-query";
+import TrailerButton from "./TrailerButton";
+
+const MovieModal = ({ imdbID, onClose, t }) => {
+  const { data: movie, isPending, isError } = useQuery({
+    queryKey: ["movie", imdbID],
+    queryFn: async ({ signal }) => {
+      const params = new URLSearchParams({ apikey: import.meta.env.VITE_TMDB_KEY, i: imdbID, plot: "full" });
+      const res = await fetch(`https://www.omdbapi.com/?${params}`, {
+        signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+      });
+      const data = await res.json();
+      if (data.Response !== "True") throw new Error(data.Error);
+      return data;
+    },
+    retry: false,
+    staleTime: 300_000,
+  });
+
   const labels = t || {
     director: "Director",
     cast: "Cast",
@@ -7,10 +25,13 @@ const MovieModal = ({ movie, loading, onClose, t }) => {
     awards: "Awards",
   };
 
-  if (loading) {
+  if (isPending || isError) {
     return (
       <div className="modal-overlay" onClick={onClose}>
-        <div className="modal-spinner">Loading...</div>
+        <div className="modal-spinner" role="status">
+          {isError ? t.detailError : "Loading..."}
+        </div>
+        <button className="modal-close" onClick={onClose}>✕</button>
       </div>
     );
   }
@@ -36,6 +57,7 @@ const MovieModal = ({ movie, loading, onClose, t }) => {
               <span className="badge rating">⭐ {movie.imdbRating}</span>
             </div>
             <p className="modal-genre">{movie.Genre}</p>
+            <TrailerButton movie={movie} t={t} />
           </div>
         </div>
 

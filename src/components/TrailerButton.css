@@ -1,0 +1,123 @@
+.trailer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #fff;
+  background: #e50914;
+  border: 0;
+  border-radius: 20px;
+  padding: 7px 14px;
+  font: 600 0.75rem "Open Sans", sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.trailer-btn:hover {
+  background: #be0812;
+}
+
+.modal-hero-overlay .trailer-btn {
+  align-self: flex-start;
+  margin-top: 10px;
+}
+
+body:has(.trailer-dialog[open]) {
+  overflow: hidden;
+}
+
+.trailer-dialog {
+  width: min(920px, 94vw);
+  max-width: 94vw;
+  max-height: 94dvh;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--modal-bg);
+  color: var(--text-primary);
+  box-shadow: 0 20px 80px #0009;
+}
+
+.trailer-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.trailer-heading,
+.trailer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+}
+
+.trailer-heading h2 {
+  font-size: clamp(1.1rem, 3vw, 1.4rem);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.trailer-heading span {
+  font: 0.9rem "Open Sans", sans-serif;
+  color: var(--text-secondary);
+}
+
+.trailer-dialog button {
+  cursor: pointer;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: inherit;
+}
+
+.trailer-close-btn {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.trailer-dialog button:hover {
+  background: #e50914;
+  color: #fff;
+}
+
+.trailer-dialog iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 200px;
+  max-height: 70dvh;
+  border: none;
+  background: #000;
+}
+
+.trailer-status {
+  padding: 42px 18px;
+  text-align: center;
+  background: var(--bg);
+}
+
+.player-status {
+  padding: 0 18px 12px;
+  font-size: 0.85rem;
+}
+
+.trailer-actions {
+  flex-wrap: wrap;
+  font: 0.85rem "Open Sans", sans-serif;
+}
+
+.trailer-actions button {
+  border-radius: 20px;
+  padding: 8px 12px;
+  font: inherit;
+}
+
+.trailer-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  color: inherit;
+  text-underline-offset: 3px;
+}

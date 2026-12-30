@@ -1,9 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useLayoutEffect, useCallback } from "react";
 import { useDebounce } from "use-debounce";
 import "./App.css";
 import HeroSection from "./components/HeroSection";
 import MovieRow from "./components/MovieRow";
-import MovieCard from "./components/MovieCard";
+import MovieGrid from "./components/MovieGrid";
+import ArtistPage from "./components/ArtistPage";
+import { artists } from "./data/artists";
+import filmographies from "./data/filmographies.json";
 import MovieModal from "./components/MovieModal";
 import GenreSection from "./components/GenreSection";
 import ArtistsSection from "./components/ArtistsSection";
@@ -15,25 +18,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const queryClient = new QueryClient();
 
-const baseURL = "http://www.omdbapi.com/";
+const baseURL = "https://www.omdbapi.com/";
 const API_KEY = import.meta.env.VITE_TMDB_KEY;
-const MOVIES_PER_PAGE = 20;
 
-const getPageRange = (currentPage, totalPages) => {
-  const delta = 2;
-  let start = Math.max(1, currentPage - delta);
-  let end = Math.min(totalPages, currentPage + delta);
-  if (end - start < delta * 2) {
-    if (start === 1) {
-      end = Math.min(totalPages, start + delta * 2);
-    } else {
-      start = Math.max(1, end - delta * 2);
-    }
-  }
-  const pages = [];
-  for (let i = start; i <= end; i++) pages.push(i);
-  return pages;
-};
+function getArtist() {
+  return artists.find(({ slug }) => window.location.hash === `#artist/${slug}`);
+}
 
 export default function App() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -42,13 +32,44 @@ export default function App() {
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(false);
   const [trendingMovies, setTrendingMovies] = useState([]);
-  const [selectedMovie, setSelectedMovie] = useState(null);
-  const [modalLoading, setModalLoading] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
+  const [movieId, setMovieId] = useState(null);
+  const [artist, setArtist] = useState(getArtist);
+  // Keep the search results and carousel position when returning from an artist.
+  const [homeVisited, setHomeVisited] = useState(!artist);
   const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "dark");
   const [lang, setLang] = useState("en");
 
   const t = translations[lang];
+
+  useEffect(() => {
+    document.title = artist ? `${artist.name} | ${t.appName}` : t.appName;
+  }, [artist, t.appName]);
+
+  useEffect(() => {
+    const navigate = () => {
+      const nextArtist = getArtist();
+      if (!nextArtist) setHomeVisited(true);
+      setArtist(nextArtist);
+      setMovieId(null);
+    };
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (artist) {
+      window.scrollTo(0, 0);
+      document.getElementById("artist-title")?.focus({ preventScroll: true });
+    } else {
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (target?.id === "main-search") {
+        target.scrollIntoView({ block: "center" });
+        target.focus();
+      } else {
+        target?.scrollIntoView();
+      }
+    }
+  }, [artist]);
 
   useEffect(() => {
     document.body.setAttribute("data-theme", theme);
@@ -63,12 +84,11 @@ export default function App() {
   const toggleTheme = () => setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   const toggleLang = () => setLang((prev) => (prev === "en" ? "ar" : "en"));
 
-  const fetchData = async (query = searchTerm) => {
+  const fetchData = useCallback(async (query) => {
     if (!query.trim()) return;
     setLoading(true);
     setErrorMessage("");
     setMovies([]);
-    setCurrentPage(1);
     try {
       const firstRes = await fetch(`${baseURL}?apikey=${API_KEY}&s=${query}&page=1`);
       const firstData = await firstRes.json();
@@ -106,51 +126,48 @@ export default function App() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const fetchMovieDetail = async (imdbID) => {
-    setModalLoading(true);
-    setSelectedMovie(null);
-    try {
-      const res = await fetch(`${baseURL}?apikey=${API_KEY}&i=${imdbID}&plot=full`);
-      const data = await res.json();
-      if (data.Response === "True") setSelectedMovie(data);
-    } catch (error) {
-      console.error("Error fetching movie detail:", error);
-    } finally {
-      setModalLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    getTrendingMovies().then(setTrendingMovies);
   }, []);
 
   useEffect(() => {
+    if (homeVisited) getTrendingMovies().then(setTrendingMovies);
+  }, [homeVisited]);
+
+  useEffect(() => {
+    if (!homeVisited) return;
     if (debouncedSearch.trim().length >= 3) {
       fetchData(debouncedSearch);
     } else if (debouncedSearch.trim() === "") {
       fetchData("movie");
     }
-  }, [debouncedSearch]);
-
-  const totalPages = Math.ceil(movies.length / MOVIES_PER_PAGE);
-  const visibleMovies = movies.slice(
-    (currentPage - 1) * MOVIES_PER_PAGE,
-    currentPage * MOVIES_PER_PAGE
-  );
-
-  const handlePageChange = (page) => {
-    setCurrentPage(page);
-    document.getElementById("movies")?.scrollIntoView({ behavior: "smooth" });
-  };
+  }, [debouncedSearch, fetchData, homeVisited]);
 
   const isSearching = searchTerm.trim().length > 0;
+
+  const surpriseMe = () => {
+    const credits = artist ? filmographies[artist.slug] : Object.values(filmographies).flat();
+    const year = new Date().getFullYear();
+    const choices = credits.filter((movie) => movie.Year && Number(movie.Year) <= year);
+    if (choices.length) setMovieId(choices[Math.floor(Math.random() * choices.length)].imdbID);
+  };
+
+  const searchGenre = (genre) => {
+    setSearchTerm(genre);
+    if (artist) {
+      window.location.hash = "movies";
+    } else {
+      // The results grid replaces the popular movies section after the search starts.
+      requestAnimationFrame(() => document.getElementById("movies")?.scrollIntoView());
+    }
+  };
 
   return (
     <QueryClientProvider client={queryClient}>
       <div className="container">
         <Header
+          artistPage={Boolean(artist)}
+          hasTrending={trendingMovies.length > 0 || !homeVisited}
+          isSearching={isSearching}
+          onSurprise={surpriseMe}
           theme={theme}
           toggleTheme={toggleTheme}
           lang={lang}
@@ -158,149 +175,87 @@ export default function App() {
           t={t}
         />
 
-        <HeroSection
-          movies={movies}
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          onSearch={fetchData}
+        {artist && (
+          <ArtistPage key={artist.slug} artist={artist} onMovieClick={setMovieId} t={t} />
+        )}
+
+        {homeVisited && (
+          <div hidden={Boolean(artist)}>
+            <HeroSection
+              movies={movies}
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              onSearch={fetchData}
+              t={t}
+            />
+
+            {/* Trending Section */}
+            <div id="trending" />
+            {trendingMovies.length > 0 && (
+              <MovieRow
+                trending
+                movies={trendingMovies}
+                onMovieClick={setMovieId}
+                t={t}
+              />
+            )}
+
+            {!isSearching && <div id="movies" />}
+            {!isSearching && movies.length > 0 && (
+              <MovieRow movies={movies} onMovieClick={setMovieId} t={t} />
+            )}
+
+            {/* Genre Section — shown on homepage */}
+            {!isSearching && (
+              <GenreSection
+                movies={movies}
+                onGenreClick={(genre) => {
+                  setSearchTerm(genre);
+                  fetchData(genre);
+                }}
+              />
+            )}
+
+            <ArtistsSection t={t} />
+
+            {/* Search Results Grid */}
+            {isSearching && (
+              <section id="movies" className="all-movie">
+                <h2>{t.resultsFor(searchTerm)}</h2>
+
+                {loading ? (
+                  <div className="movie-grid">
+                    {Array(10).fill(0).map((_, i) => (
+                      <div key={i} className="skeleton-card">
+                        <div className="skeleton-img" />
+                        <div className="skeleton-line" />
+                        <div className="skeleton-line short" />
+                      </div>
+                    ))}
+                  </div>
+                ) : errormessage ? (
+                  <p className="error-msg">{errormessage}</p>
+                ) : (
+                  <MovieGrid movies={movies} onMovieClick={setMovieId} t={t} />
+                )}
+              </section>
+            )}
+          </div>
+        )}
+
+        <Footer
           t={t}
+          lang={lang}
+          theme={theme}
+          toggleLang={toggleLang}
+          toggleTheme={toggleTheme}
+          onGenreClick={searchGenre}
+          isSearching={isSearching}
+          artistPage={Boolean(artist)}
         />
 
-        {/* Trending Section */}
-        {trendingMovies.length > 0 && (
-          <section id="trending" className="trending-section">
-            <div className="trending-section-inner">
-              <div className="trending-label-col">
-                <h2>{t.trending}</h2>
-                <p>{lang === "en" ? "Most searched movies this week" : "الأكثر بحثاً هذا الأسبوع"}</p>
-              </div>
-              <div className="trending-row">
-                {trendingMovies.map((movie, index) => (
-                  <div
-                    key={movie.$id}
-                    className="trending-card"
-                    onClick={() => fetchMovieDetail(movie.movie_id)}
-                  >
-                    <span className="trending-rank">{index + 1}</span>
-                    <img
-                      src={movie.poster_url || "https://via.placeholder.com/120x175?text=No+Poster"}
-                      alt={movie.title}
-                    />
-                    <div className="trending-info">
-                      <p className="trending-title">{movie.title}</p>
-                      <p className="trending-count">{movie.count} {t.searches}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* Popular Movies horizontal row — shown on homepage */}
-        {!isSearching && movies.length > 0 && (
-          <MovieRow
-            title={t.popular}
-            subtitle={lang === "en" ? "Discover the most popular movies right now" : "اكتشف الأفلام الأكثر شعبية الآن"}
-            viewAllLabel={lang === "en" ? "View all popular movies" : "عرض جميع الأفلام"}
-            movies={movies.slice(0, 16)}
-            onMovieClick={fetchMovieDetail}
-            t={t}
-          />
-        )}
-
-        {/* Genre Section — shown on homepage */}
-        {!isSearching && (
-          <GenreSection
-            movies={movies}
-            onGenreClick={(genre) => {
-              setSearchTerm(genre);
-              fetchData(genre);
-            }}
-          />
-        )}
-
-        {/* Artists Section — always shown */}
-        <ArtistsSection />
-
-        {/* Search Results Grid */}
-        {isSearching && (
-          <section id="movies" className="all-movie">
-            <h2>{t.resultsFor(searchTerm)}</h2>
-
-            {loading ? (
-              <div className="movie-grid">
-                {Array(10).fill(0).map((_, i) => (
-                  <div key={i} className="skeleton-card">
-                    <div className="skeleton-img" />
-                    <div className="skeleton-line" />
-                    <div className="skeleton-line short" />
-                  </div>
-                ))}
-              </div>
-            ) : errormessage ? (
-              <p className="error-msg">{errormessage}</p>
-            ) : (
-              <>
-                <div className="movie-grid">
-                  {visibleMovies.map((movie) => (
-                    <MovieCard
-                      key={movie.imdbID}
-                      movie={movie}
-                      onClick={fetchMovieDetail}
-                      t={t}
-                    />
-                  ))}
-                </div>
-
-                {totalPages > 1 && (
-                  <div className="pagination">
-                    <button
-                      className="prev-next"
-                      onClick={() => handlePageChange(currentPage - 1)}
-                      disabled={currentPage === 1}
-                      aria-label="Previous page"
-                    >
-                      {t.prevPage}
-                    </button>
-
-                    {getPageRange(currentPage, totalPages).map((page) => (
-                      <button
-                        key={page}
-                        className={page === currentPage ? "active" : ""}
-                        onClick={() => handlePageChange(page)}
-                      >
-                        {page}
-                      </button>
-                    ))}
-
-                    <button
-                      className="prev-next"
-                      onClick={() => handlePageChange(currentPage + 1)}
-                      disabled={currentPage === totalPages}
-                      aria-label="Next page"
-                    >
-                      {t.nextPage}
-                    </button>
-                  </div>
-                )}
-              </>
-            )}
-          </section>
-        )}
-
-        <Footer t={t} lang={lang} />
-
-        {(modalLoading || selectedMovie) && (
-          <MovieModal
-            movie={selectedMovie}
-            loading={modalLoading}
-            onClose={() => {
-              setSelectedMovie(null);
-              setModalLoading(false);
-            }}
-            t={t}
-          />
+        {movieId && (
+          <MovieModal imdbID={movieId} onClose={() => setMovieId(null)} t={t} />
         )}
       </div>
     </QueryClientProvider>

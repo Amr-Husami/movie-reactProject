@@ -1,0 +1,65 @@
+.artist-profile {
+  padding: 26px 60px 34px;
+  background: linear-gradient(115deg, rgba(229, 9, 20, 0.1), transparent 65%), var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.artist-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+  font: 0.88rem "Open Sans", sans-serif;
+  text-decoration: none;
+  color: var(--text-secondary);
+}
+
+.artist-back:hover {
+  color: #e50914;
+}
+
+[dir="rtl"] .artist-back svg {
+  transform: rotate(180deg);
+}
+
+.artist-profile-info {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.artist-profile-info img {
+  width: 130px;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+.artist-profile-info h1 {
+  font-size: clamp(1.7rem, 4vw, 3rem);
+  margin: 4px 0 8px;
+  outline: none;
+}
+
+[data-theme="light"] .artist-profile .artist-role-tag {
+  color: #b20710;
+}
+
+.film-count {
+  margin-inline-start: 8px;
+  color: var(--text-secondary);
+  font: 1rem "Open Sans", sans-serif;
+}
+
+@media (max-width: 768px) {
+  .artist-profile { padding: 20px; }
+  .artist-profile-info { gap: 16px; }
+  .artist-profile-info img { width: 96px; }
+  .artist-page .movie-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(140px, 45%), 1fr));
+    gap: 12px;
+  }
+  .artist-page .movie-card :is(img, .poster-missing) { height: auto; aspect-ratio: 2 / 3; }
+}

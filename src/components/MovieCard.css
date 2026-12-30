@@ -13,13 +13,7 @@
   z-index: 2;
 }
 
-/* Don't scale when trailer is open */
-.movie-card.trailer-open {
-  transform: none !important;
-  cursor: default;
-  z-index: 5;
-}
-
+.poster-missing,
 .movie-card img {
   width: 100%;
   height: 270px;
@@ -45,6 +39,12 @@
   padding: 14px;
 }
 
+.poster-missing {
+  background: linear-gradient(145deg, #402136, #1a1a2e);
+}
+
+.card-overlay.poster-fallback,
+.movie-card:focus-within .card-overlay,
 .movie-card:hover .card-overlay {
   opacity: 1;
 }
@@ -54,9 +54,10 @@
   font-size: 0.95rem;
   margin: 0 0 4px;
   font-family: "Playfair Display", serif;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .card-overlay p {
@@ -90,112 +91,8 @@
   background: rgba(255, 255, 255, 0.3);
 }
 
-.trailer-btn {
-  background: #e50914;
-  border: none;
-  color: white;
-  padding: 6px 14px;
-  border-radius: 20px;
-  font-size: 0.75rem;
-  cursor: pointer;
-  transition: background 0.2s, opacity 0.2s;
-  font-family: "Open Sans", sans-serif;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-}
-
-.trailer-btn:hover:not(:disabled) {
-  background: #f40612;
-}
-
-.trailer-btn:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-
-/* Loading spinner inside the trailer button */
-.trailer-spinner {
-  width: 12px;
-  height: 12px;
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  border-top-color: white;
-  border-radius: 50%;
-  display: inline-block;
-  animation: spin 0.7s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-.trailer-error {
-  color: #ff6b6b;
-  font-size: 0.72rem;
-  margin: 6px 0 0;
-  font-family: "Open Sans", sans-serif;
-}
-
-/* ===== TRAILER EMBED CONTAINER ===== */
-.trailer-container {
-  position: relative;
-  width: 100%;
-  background: #000;
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-.trailer-container iframe {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: none;
-  display: block;
-}
-
-.trailer-close-btn {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 10;
-  background: rgba(0, 0, 0, 0.75);
-  border: none;
-  color: white;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  font-size: 0.8rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.2s;
-}
-
-.trailer-close-btn:hover {
-  background: #e50914;
-}
-
-.trailer-label {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 12px;
-  background: #111;
-  font-family: "Open Sans", sans-serif;
-}
-
-.trailer-label span:first-child {
-  color: white;
-  font-size: 0.78rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 75%;
-}
-
-.trailer-year {
-  color: #888;
-  font-size: 0.72rem;
-  flex-shrink: 0;
+@media (hover: none) {
+  .card-overlay {
+    opacity: 1;
+  }
 }

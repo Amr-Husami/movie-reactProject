@@ -85,47 +85,41 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 20px 16px 18px;
+  justify-content: flex-end;
+  text-decoration: none;
+  background: var(--surface2);
+  padding: 14px 12px;
   position: relative;
   cursor: pointer;
-  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.artist-card img,
+.artist-card::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.artist-card img {
+  object-fit: cover;
+  object-position: center top;
+  transition: transform 0.35s ease;
 }
 
 .artist-card::before {
   content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, transparent 40%, rgba(0, 0, 0, 0.85) 100%);
-  z-index: 0;
-}
-
-.artist-card:hover {
-  transform: translateY(-8px) scale(1.03);
-  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.75);
-}
-
-.artist-initial-wrap {
-  position: relative;
+  background: linear-gradient(transparent 32%, rgba(0, 0, 0, 0.83) 70%, #050506 100%);
   z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
 }
 
-.artist-initial {
-  font-family: "Playfair Display", serif;
-  font-size: 68px;
-  font-weight: 800;
-  line-height: 1;
-  color: rgba(255, 255, 255, 0.12);
-  user-select: none;
+.artist-card:is(:hover, :focus-visible) img {
+  transform: scale(1.06);
 }
 
-.artist-role-icon {
-  font-size: 1.4rem;
-  color: rgba(255, 255, 255, 0.45);
+.artist-card:focus-visible {
+  outline: 3px solid #e50914;
+  outline-offset: -3px;
 }
 
 .artist-info {
@@ -146,7 +140,7 @@
   font-family: "Open Sans", sans-serif;
   font-size: 0.72rem;
   font-weight: 600;
-  color: #e50914;
+  color: #ff6269;
   text-transform: uppercase;
   letter-spacing: 0.8px;
   margin: 0 0 5px;
@@ -155,7 +149,7 @@
 .artist-specialty {
   font-family: "Open Sans", sans-serif;
   font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.8);
   margin: 0;
 }
 
