@@ -1,13 +1,14 @@
 import { Client, Databases, Query, ID } from "appwrite";
 
-const client = new Client()
-  .setEndpoint(import.meta.env.VITE_APPWRITE_ENDPOINT)
-  .setProject(import.meta.env.VITE_APPWRITE_PROJECT_ID);
-
-const databases = new Databases(client);
-
+const ENDPOINT = import.meta.env.VITE_APPWRITE_ENDPOINT;
+const PROJECT_ID = import.meta.env.VITE_APPWRITE_PROJECT_ID;
 const DATABASE_ID = import.meta.env.VITE_APPWRITE_DATABASE_ID;
 const COLLECTION_ID = import.meta.env.VITE_APPWRITE_COLLECTION_ID;
+
+// Shared rankings are optional. A missing endpoint must not prevent React from loading.
+const databases = ENDPOINT && PROJECT_ID && DATABASE_ID && COLLECTION_ID
+  ? new Databases(new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID))
+  : null;
 
 const LOCAL_KEY = "trending_movies";
 
@@ -33,6 +34,7 @@ const updateLocalCount = (searchTerm, movie) => {
       searchTerm,
       count: 1,
       movie_id: movie.imdbID,
+      type: movie.Type,
       poster_url: movie.Poster !== "N/A" ? movie.Poster : "",
       title: movie.Title,
     };
@@ -50,6 +52,7 @@ const getLocalTopMovies = () => {
 export const updateSearchCount = async (searchTerm, movie) => {
   // Always update local storage so trending works immediately
   updateLocalCount(searchTerm, movie);
+  if (!databases) return;
 
   // Also try to sync with Appwrite in the background
   try {
@@ -87,6 +90,7 @@ export const updateSearchCount = async (searchTerm, movie) => {
 };
 
 export const getTrendingMovies = async () => {
+  if (!databases) return getLocalTopMovies();
   // Try Appwrite first; fall back to local storage if it fails
   try {
     const result = await databases.listDocuments({

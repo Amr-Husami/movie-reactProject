@@ -13,13 +13,11 @@ import ArtistsSection from "./components/ArtistsSection";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import { updateSearchCount, getTrendingMovies } from "./appwrite";
+import { searchMovies } from "./movieCatalog";
 import translations from "./translations";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const queryClient = new QueryClient();
-
-const baseURL = "https://www.omdbapi.com/";
-const API_KEY = import.meta.env.VITE_TMDB_KEY;
 
 function getArtist() {
   return artists.find(({ slug }) => window.location.hash === `#artist/${slug}`);
@@ -84,39 +82,16 @@ export default function App() {
   const toggleTheme = () => setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   const toggleLang = () => setLang((prev) => (prev === "en" ? "ar" : "en"));
 
-  const fetchData = useCallback(async (query) => {
+  const fetchData = useCallback(async (query, popular = false) => {
     if (!query.trim()) return;
     setLoading(true);
     setErrorMessage("");
     setMovies([]);
     try {
-      const firstRes = await fetch(`${baseURL}?apikey=${API_KEY}&s=${query}&page=1`);
-      const firstData = await firstRes.json();
-
-      if (firstData.Response !== "True") {
-        setErrorMessage(firstData.Error);
-        return;
-      }
-
-      const totalResults = parseInt(firstData.totalResults, 10);
-      const totalPages = Math.min(Math.ceil(totalResults / 10), 10);
-
-      const pageRequests = [];
-      for (let page = 2; page <= totalPages; page++) {
-        pageRequests.push(
-          fetch(`${baseURL}?apikey=${API_KEY}&s=${query}&page=${page}`).then((r) => r.json())
-        );
-      }
-
-      const remainingData = await Promise.all(pageRequests);
-
-      const allMovies = [
-        ...firstData.Search,
-        ...remainingData.flatMap((d) => (d.Response === "True" ? d.Search : [])),
-      ];
-
+      const allMovies = await searchMovies(query.trim(), popular);
       setMovies(allMovies);
       setErrorMessage("");
+      if (!allMovies.length) return;
 
       await updateSearchCount(query, allMovies[0]);
       getTrendingMovies().then(setTrendingMovies);
@@ -137,7 +112,7 @@ export default function App() {
     if (debouncedSearch.trim().length >= 3) {
       fetchData(debouncedSearch);
     } else if (debouncedSearch.trim() === "") {
-      fetchData("movie");
+      fetchData("movie", true);
     }
   }, [debouncedSearch, fetchData, homeVisited]);
 
@@ -233,8 +208,8 @@ export default function App() {
                       </div>
                     ))}
                   </div>
-                ) : errormessage ? (
-                  <p className="error-msg">{errormessage}</p>
+                ) : errormessage || !movies.length ? (
+                  <p className="error-msg">{errormessage || t.noMovies}</p>
                 ) : (
                   <MovieGrid movies={movies} onMovieClick={setMovieId} t={t} />
                 )}
@@ -255,7 +230,13 @@ export default function App() {
         />
 
         {movieId && (
-          <MovieModal imdbID={movieId} onClose={() => setMovieId(null)} t={t} />
+          <MovieModal
+            imdbID={movieId}
+            type={movies.find((movie) => movie.imdbID === movieId)?.Type
+              ?? trendingMovies.find((movie) => movie.movie_id === movieId)?.type}
+            onClose={() => setMovieId(null)}
+            t={t}
+          />
         )}
       </div>
     </QueryClientProvider>

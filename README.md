@@ -14,7 +14,9 @@ Search for films in an Arabic or English interface. Switching languages changes 
 
 Install Node.js and npm, then run `npm ci` from the repository root.
 
-Create a local `.env.local` file. The existing variable name mentions TMDB, but the search code calls **OMDb**. Use an OMDb key here.
+Without environment variables, [the catalog](src/movieCatalog.js) uses Cinemeta for search and details. Trending searches stay in each browser. The same defaults work on Vercel.
+
+To use **OMDb**, add its key to `.env.local` or the Vercel project's environment variables and rebuild. The existing variable name mentions TMDB.
 
 ```dotenv
 VITE_TMDB_KEY=your_omdb_key
